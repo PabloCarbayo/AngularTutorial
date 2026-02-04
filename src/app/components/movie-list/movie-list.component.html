@@ -1,0 +1,116 @@
+<!--
+  MovieListComponent Template - Demonstrates Angular's new Control Flow syntax.
+  
+  KEY CONCEPTS DEMONSTRATED:
+  - @if blocks: Conditional rendering (replaces *ngIf directive)
+  - @for blocks: List iteration with 'track' for performance (replaces *ngFor)
+  - @empty: Fallback content when @for has no items
+  - Signal reads: Using signal() syntax in templates for reactive data binding
+  - Property binding: [src], [alt], [value] for dynamic attributes
+  - Event binding: (input) for handling user events
+-->
+
+<section class="movie-list-container">
+  <header class="header">
+    <h1>Movie Browser</h1>
+    <p class="subtitle">Discover our curated collection of animation films</p>
+
+    <!-- Search bar with reactive filtering using Signals -->
+    <div class="search-container">
+      <div class="search-wrapper">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="text" class="search-input" placeholder="Search by title..." [value]="searchTerm()"
+          (input)="onSearch($event)" />
+      </div>
+      <!-- Dynamic results counter - only shown when searching -->
+      @if (searchTerm()) {
+      <span class="search-results-count">
+        {{ filteredMovies().length }} result(s) found
+      </span>
+      }
+    </div>
+  </header>
+
+  <!-- Loading state - shown while fetching data -->
+  @if (isLoading()) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading movies...</p>
+  </div>
+  }
+
+  <!-- Error state - shown when API request fails -->
+  @if (errorMessage()) {
+  <div class="error-container">
+    <p class="error-message">{{ errorMessage() }}</p>
+  </div>
+  }
+
+  <!-- 
+    Movies Grid - Main content area
+    Uses @for with 'track' for efficient DOM updates.
+    The 'track' expression helps Angular identify items for minimal re-renders.
+  -->
+  @if (!isLoading() && !errorMessage()) {
+  <div class="movies-grid">
+    @for (movie of filteredMovies(); track movie.id) {
+    <article class="movie-card">
+      <!-- Movie poster with fallback for broken images -->
+      <div class="movie-poster">
+        <img [src]="movie.posterURL" [alt]="movie.title" loading="lazy"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <!-- CSS-based fallback when image fails to load -->
+        <div class="poster-fallback">
+          <svg class="fallback-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M7 3v18"></path>
+            <path d="M3 7.5h4"></path>
+            <path d="M3 12h18"></path>
+            <path d="M3 16.5h4"></path>
+            <path d="M17 3v18"></path>
+            <path d="M17 7.5h4"></path>
+            <path d="M17 16.5h4"></path>
+          </svg>
+          <span class="fallback-text">No image available</span>
+        </div>
+      </div>
+
+      <!-- Movie information section -->
+      <div class="movie-info">
+        <h2 class="movie-title">{{ movie.title }}</h2>
+        <!-- Conditional IMDb link - only shown if imdbId exists -->
+        @if (movie.imdbId) {
+        <a class="imdb-link" [href]="'https://www.imdb.com/title/' + movie.imdbId" target="_blank"
+          rel="noopener noreferrer">
+          View on IMDb
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 7h10v10"></path>
+            <path d="M7 17 17 7"></path>
+          </svg>
+        </a>
+        }
+      </div>
+    </article>
+    } @empty {
+    <!-- Fallback when no movies match the search criteria -->
+    <div class="empty-state">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+        <path d="m9 9 4 4"></path>
+        <path d="m13 9-4 4"></path>
+      </svg>
+      <p>No movies found</p>
+      <span class="empty-hint">Try adjusting your search terms</span>
+    </div>
+    }
+  </div>
+  }
+</section>
